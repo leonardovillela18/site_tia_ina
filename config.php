@@ -27,7 +27,7 @@ define('CONTACT_INSTAGRAM', 'https://www.instagram.com/artesanais.tia.ina/');
 define('WHATSAPP_NUMBER', (string) (getenv('WHATSAPP_NUMBER') ?: '5519989873151'));
 
 // Versao dos assets (cache busting). Troque ao alterar CSS/JS.
-define('ASSET_VERSION', '20261111d');
+define('ASSET_VERSION', '20261111e');
 
 // Limites de tentativas (janela em segundos).
 define('RATE_LIMIT_LOGIN_MAX', 5);
