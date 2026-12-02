@@ -67,7 +67,7 @@ $meta = [
 <nav id="navigation" aria-label="Navegação principal">
 <a href="index.php">Início</a>
 <a href="index.php#produtos">Produtos</a>
-<a href="index.php#como-comprar">Como comprar</a>
+<a href="index.php#como-comprar">Como encomendar</a>
 <a href="index.php#contato">Contato</a>
 <?php if ($admin): ?><a class="nav-admin" href="admin.php">Painel</a><?php endif; ?>
 </nav>
@@ -132,13 +132,8 @@ $meta = [
 </section>
 </main>
 
-<footer id="contato" class="site-footer">
+<footer class="site-footer compact-footer">
 <div class="footer-inner">
-<h2><?= e($content['contact_title']) ?></h2>
-<div class="contact-links">
-<a href="<?= e($content['instagram_url']) ?>" target="_blank" rel="noopener noreferrer"><span class="instagram-icon" aria-hidden="true"></span><?= e($content['instagram_user']) ?></a>
-<a href="<?= e(whatsapp_url($content['phone_url'])) ?>" target="_blank" rel="noopener noreferrer"><?= whatsapp_icon() ?><?= e($content['phone_display']) ?></a>
-</div>
 <p class="footer-legal">© <?= date('Y') ?> <?= e($content['brand_name']) ?> · Feito com carinho na fazenda.</p>
 </div>
 </footer>

@@ -46,13 +46,13 @@ $meta = [
 <nav id="navigation" aria-label="Navegação principal">
 <a href="#inicio">Início</a>
 <a href="#produtos">Produtos</a>
-<a href="#como-comprar">Como comprar</a>
 <a href="#fazenda">A fazenda</a>
+<a href="#como-comprar">Como encomendar</a>
 <a href="#contato">Contato</a>
 <?php if ($admin): ?><a class="nav-admin" href="admin.php">Painel</a><?php endif; ?>
 </nav>
-<button class="cart-toggle" type="button" id="cart-open" aria-label="Abrir carrinho" aria-controls="cart-drawer" aria-expanded="false"><span class="cart-icon" aria-hidden="true"></span><span class="cart-count" id="cart-count" hidden>0</span></button>
-<a class="login-link" href="login.php" aria-label="Acessar área administrativa" title="Entrar"><span class="user-icon" aria-hidden="true"></span></a>
+<button class="cart-toggle" type="button" id="cart-open" aria-label="Abrir carrinho" aria-controls="cart-drawer" aria-expanded="false"><?= storefront_icon('cart') ?><span class="cart-count" id="cart-count" hidden>0</span></button>
+<a class="login-link" href="login.php" aria-label="Acessar área administrativa" title="Entrar"><?= storefront_icon('account') ?></a>
 </header>
 
 <main id="conteudo">
@@ -62,8 +62,8 @@ $meta = [
 <h1 id="hero-title"><?= sanitize_html($content['hero_title']) ?></h1>
 <p class="hero-description"><?= e($content['hero_description']) ?></p>
 <div class="hero-actions">
-<a class="button yellow" href="#produtos"><span class="bag-icon" aria-hidden="true"></span>Ver produtos</a>
-<a class="button glass" href="#contato"><span class="chat-icon" aria-hidden="true"></span>Fale conosco</a>
+<a class="button yellow" href="#produtos"><?= storefront_icon('basket') ?>Ver produtos</a>
+<a class="button glass" href="#contato" data-dialog="contact-dialog" aria-haspopup="dialog"><?= storefront_icon('chat') ?>Fale conosco</a>
 </div>
 </div>
 </section>
@@ -87,6 +87,58 @@ $meta = [
     'highlight_2_text' => ['label' => 'Destaque 2 — texto'],
     'highlight_3_title' => ['label' => 'Destaque 3 — título'],
     'highlight_3_text' => ['label' => 'Destaque 3 — texto'],
+], $content) ?>
+<?php endif; ?>
+
+<section class="section about" aria-labelledby="about-title">
+<?php if ($admin): ?><?= content_edit_button('content-editor-historia') ?><?php endif; ?>
+<h2 id="about-title"><?= e($content['about_title']) ?></h2>
+<div class="about-layout">
+<div class="about-copy"><h3><?= e($content['about_heading']) ?></h3><?= content_paragraphs($content['about_text']) ?></div>
+<?= render_picture((string) $content['about_image'], (string) $content['about_heading'], ['class' => 'family-photo', 'sizes' => '(max-width: 900px) 90vw, 480px']) ?>
+</div>
+</section>
+<?php if ($admin): ?>
+<?= content_editor('content-editor-historia', 'História', [
+    'about_title'   => ['label' => 'Título da seção'],
+    'about_heading' => ['label' => 'Manchete da história'],
+    'about_text'    => ['label' => 'Texto da história', 'type' => 'textarea', 'rows' => 8, 'hint' => 'Separe os parágrafos com uma linha em branco.'],
+    'about_image'   => ['label' => 'Foto da família', 'type' => 'image'],
+], $content) ?>
+<?php endif; ?>
+
+<?php
+$testimonials = content_testimonials($content['testimonials_items']);
+$testimonialPhotos = [
+    ['queijo-na-mesa.webp', 'Mãos cortando queijo fresco numa tábua de madeira'],
+    ['doce-de-leite.webp', 'Pessoa segurando um pote de doce de leite'],
+    ['cafe-em-familia.webp', 'Mesa de café com queijo fatiado, pão e doce de leite'],
+];
+?>
+<?php if ($testimonials): ?>
+<section class="section testimonials" aria-labelledby="testimonials-title">
+<?php if ($admin): ?><?= content_edit_button('content-editor-depoimentos') ?><?php endif; ?>
+<h2 id="testimonials-title"><?= e($content['testimonials_title']) ?></h2>
+<div class="testimonial-grid">
+<?php foreach ($testimonials as $index => $testimonial): ?>
+<blockquote class="testimonial">
+<?php if (isset($testimonialPhotos[$index])): ?>
+<?php [$photo, $alt] = $testimonialPhotos[$index]; ?>
+<img class="testimonial-photo" src="img/depoimentos/<?= e($photo) ?>" alt="<?= e($alt) ?>" width="768" height="512" loading="lazy" decoding="async">
+<?php endif; ?>
+<div class="testimonial-copy">
+<p>“<?= e($testimonial['text']) ?>”</p>
+<footer><strong><?= e($testimonial['name']) ?></strong><?php if ($testimonial['city'] !== ''): ?><span><?= e($testimonial['city']) ?></span><?php endif; ?></footer>
+</div>
+</blockquote>
+<?php endforeach; ?>
+</div>
+</section>
+<?php endif; ?>
+<?php if ($admin): ?>
+<?= content_editor('content-editor-depoimentos', 'Depoimentos', [
+    'testimonials_title' => ['label' => 'Título da seção'],
+    'testimonials_items' => ['label' => 'Depoimentos', 'type' => 'textarea', 'rows' => 5, 'hint' => 'Um por linha no formato: Nome|Depoimento|Cidade.'],
 ], $content) ?>
 <?php endif; ?>
 
@@ -143,6 +195,7 @@ $meta = [
 <?= render_picture((string) $product['image'], $product['description'] !== '' ? (string) $product['description'] : (string) $product['name'], ['sizes' => '(max-width: 640px) 44vw, (max-width: 1024px) 30vw, 260px']) ?>
 </a>
 <div class="product-info">
+<?php if ($product['category'] !== ''): ?><span class="catalog-category"><?= e((string) $product['category']) ?></span><?php endif; ?>
 <h3><a href="produto.php?slug=<?= e((string) $product['slug']) ?>"><?= e($product['name']) ?></a></h3>
 <p class="price"><?= format_price_cents((int) $product['price_cents']) ?></p>
 </div>
@@ -152,7 +205,7 @@ $meta = [
     data-price="<?= (int) $product['price_cents'] ?>"
     data-image="img/<?= e($product['image']) ?>"
     data-url="produto.php?slug=<?= e((string) $product['slug']) ?>"
-    <?= $isActive ? '' : 'disabled' ?>><?= $isActive ? 'Adicionar' : 'Indisponível' ?></button>
+    <?= $isActive ? '' : 'disabled' ?>><?= storefront_icon('cart') ?><span><?= $isActive ? 'Adicionar' : 'Indisponível' ?></span></button>
 </article>
 <?php endforeach; if (!$products): ?>
 <article class="product-card"><div class="product-info"><h3>Produtos em breve</h3><p class="price">Em breve</p></div></article>
@@ -160,36 +213,79 @@ $meta = [
 </div>
 </section>
 
-<section class="section about" aria-labelledby="about-title">
-<?php if ($admin): ?><?= content_edit_button('content-editor-historia') ?><?php endif; ?>
-<h2 id="about-title"><?= e($content['about_title']) ?></h2>
-<div class="about-layout">
-<div class="about-copy"><h3><?= e($content['about_heading']) ?></h3><?= content_paragraphs($content['about_text']) ?></div>
-<?= render_picture((string) $content['about_image'], (string) $content['about_heading'], ['class' => 'family-photo', 'sizes' => '(max-width: 900px) 90vw, 480px']) ?>
+<section id="fazenda" class="section farm" aria-labelledby="farm-title">
+<?php if ($admin): ?><?= content_edit_button('content-editor-fazenda') ?><?php endif; ?>
+<h2 id="farm-title"><?= e($content['farm_title']) ?></h2>
+<div class="farm-visual">
+<?= render_picture((string) $content['farm_image'], (string) $content['farm_title'], ['sizes' => '(max-width: 900px) 90vw, 500px']) ?>
+<div class="map-wrap"><iframe title="Mapa da região de <?= e($content['map_query']) ?>" src="<?= e(content_map_embed($content['map_query'])) ?>" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe><a href="<?= e(content_map_link($content['map_query'])) ?>" target="_blank" rel="noopener noreferrer">Ver região no mapa ↗</a></div>
+</div>
+<div class="delivery-area">
+<div class="delivery-overview">
+<span class="delivery-illustration"><?= storefront_icon('truck') ?></span>
+<h3><?= sanitize_html($content['delivery_heading']) ?></h3>
+</div>
+<ul class="delivery-cities">
+<?php foreach (preg_split('/\r?\n/', $content['delivery_cities']) ?: [] as $city): ?>
+<?php $city = trim($city); if ($city === '') { continue; } ?>
+<li><?= storefront_icon('pin') ?><span><?= e($city) ?></span></li>
+<?php endforeach; ?>
+</ul>
 </div>
 </section>
 <?php if ($admin): ?>
-<?= content_editor('content-editor-historia', 'História', [
-    'about_title'   => ['label' => 'Título da seção'],
-    'about_heading' => ['label' => 'Manchete da história'],
-    'about_text'    => ['label' => 'Texto da história', 'type' => 'textarea', 'rows' => 8, 'hint' => 'Separe os parágrafos com uma linha em branco.'],
-    'about_image'   => ['label' => 'Foto da família', 'type' => 'image'],
+<?= content_editor('content-editor-fazenda', 'Fazenda, localização e entrega', [
+    'farm_title'       => ['label' => 'Título da seção'],
+    'farm_image'       => ['label' => 'Foto da fazenda', 'type' => 'image'],
+    'map_query'        => ['label' => 'Localização no mapa', 'hint' => 'Cidade, endereço ou coordenadas usados no mapa e no link do Google Maps.'],
+    'delivery_heading' => ['label' => 'Título da região de entrega', 'hint' => 'Pode usar <br>.'],
+    'delivery_cities'  => ['label' => 'Cidades atendidas', 'type' => 'textarea', 'rows' => 6, 'hint' => 'Uma cidade por linha.'],
 ], $content) ?>
 <?php endif; ?>
-
 <section id="como-comprar" class="section howto" aria-labelledby="howto-title">
 <?php if ($admin): ?><?= content_edit_button('content-editor-comprar') ?><?php endif; ?>
 <h2 id="howto-title"><?= e($content['orders_title']) ?></h2>
 <ol class="steps">
-<?php foreach (preg_split('/\r?\n/', $content['orders_steps']) ?: [] as $step): ?>
-<?php $step = trim($step); if ($step === '') { continue; } ?>
-<li><?= e($step) ?></li>
+<?php
+$steps = array_values(array_filter(array_map('trim', preg_split('/\r?\n/', $content['orders_steps']) ?: []), 'strlen'));
+$defaultSteps = explode("\n", content_defaults()['orders_steps']);
+$stepInfo = [
+    $defaultSteps[0] => ['basket', 'Monte seu carrinho', 'Abra o catálogo, toque em Adicionar nos produtos que quiser e use os botões + e − no carrinho para ajustar as quantidades. Quando estiver tudo certo, toque em Finalizar pedido.'],
+    $defaultSteps[1] => ['list', 'Preencha seus dados', 'Confira os itens e informe seu nome, telefone e endereço. Revise os dados antes de continuar para que a gente consiga localizar a entrega.'],
+    $defaultSteps[2] => ['chat', 'Confirme pelo WhatsApp', 'O site prepara o resumo do pedido. Abra a conversa, envie a mensagem e aguarde a confirmação da disponibilidade, do frete e da forma de pagamento.'],
+];
+?>
+<?php foreach ($steps as $index => $step): ?>
+<?php [$icon, $title] = $stepInfo[$step] ?? ['list', 'Passo ' . ($index + 1)]; ?>
+<li>
+<button class="step-card" type="button" data-dialog="order-step-<?= $index ?>" aria-haspopup="dialog">
+<span class="step-icon"><?= storefront_icon($icon) ?></span>
+<strong><?= e($title) ?></strong>
+<span class="step-summary"><?= e($step) ?></span>
+<span class="step-more">Ver como <?= storefront_icon('arrow') ?></span>
+</button>
+</li>
 <?php endforeach; ?>
 </ol>
-<p class="delivery-note"><?= e($content['delivery_info']) ?></p>
+<?php foreach ($steps as $index => $step): ?>
+<?php [$icon, $title, $detail] = $stepInfo[$step] ?? ['list', 'Passo ' . ($index + 1), $step]; ?>
+<dialog class="store-dialog" id="order-step-<?= $index ?>" aria-labelledby="order-step-title-<?= $index ?>">
+<form method="dialog"><button type="submit" class="dialog-close" aria-label="Fechar">×</button></form>
+<span class="step-icon"><?= storefront_icon($icon) ?></span>
+<p class="dialog-kicker">Passo <?= $index + 1 ?> de <?= count($steps) ?></p>
+<h3 id="order-step-title-<?= $index ?>"><?= e($title) ?></h3>
+<p><?= e($detail) ?></p>
+<?php if (isset($steps[$index + 1])): ?>
+<button class="button yellow" type="button" data-dialog="order-step-<?= $index + 1 ?>">Próximo passo <?= storefront_icon('arrow') ?></button>
+<?php else: ?>
+<a class="button yellow" href="#produtos" data-close-dialog><?= storefront_icon('basket') ?>Ver produtos</a>
+<?php endif; ?>
+</dialog>
+<?php endforeach; ?>
+<p class="delivery-note"><?= storefront_icon('calendar') ?><span><?= e($content['delivery_info']) ?></span></p>
 <div class="howto-actions">
-<a class="button yellow" href="checkout.php"><span class="bag-icon" aria-hidden="true"></span>Ir para o carrinho</a>
-<a class="button glass dark" href="<?= e(whatsapp_url($content['phone_url'])) ?>" target="_blank" rel="noopener noreferrer"><?= whatsapp_icon('whatsapp-icon is-small') ?>Chamar no WhatsApp</a>
+<a class="button yellow" href="#produtos"><?= storefront_icon('cart') ?>Escolher produtos</a>
+<a class="button glass dark" href="<?= e(whatsapp_url($content['phone_url'])) ?>" data-dialog="contact-dialog" aria-haspopup="dialog"><?= whatsapp_icon('whatsapp-icon is-small') ?>Chamar no WhatsApp</a>
 </div>
 </section>
 <?php if ($admin): ?>
@@ -200,37 +296,19 @@ $meta = [
 ], $content) ?>
 <?php endif; ?>
 
-<?php $testimonials = content_testimonials($content['testimonials_items']); ?>
-<?php if ($testimonials): ?>
-<section class="section testimonials" aria-labelledby="testimonials-title">
-<?php if ($admin): ?><?= content_edit_button('content-editor-depoimentos') ?><?php endif; ?>
-<h2 id="testimonials-title"><?= e($content['testimonials_title']) ?></h2>
-<div class="testimonial-grid">
-<?php foreach ($testimonials as $testimonial): ?>
-<blockquote class="testimonial">
-<p>“<?= e($testimonial['text']) ?>”</p>
-<footer><strong><?= e($testimonial['name']) ?></strong><?php if ($testimonial['city'] !== ''): ?><span><?= e($testimonial['city']) ?></span><?php endif; ?></footer>
-</blockquote>
-<?php endforeach; ?>
-</div>
-</section>
-<?php endif; ?>
-<?php if ($admin): ?>
-<?= content_editor('content-editor-depoimentos', 'Depoimentos', [
-    'testimonials_title' => ['label' => 'Título da seção'],
-    'testimonials_items' => ['label' => 'Depoimentos', 'type' => 'textarea', 'rows' => 5, 'hint' => 'Um por linha no formato: Nome|Depoimento|Cidade.'],
-], $content) ?>
-<?php endif; ?>
-
 <?php $faq = content_faq_items($content['faq_items']); ?>
 <?php if ($faq): ?>
 <section class="section faq" aria-labelledby="faq-title">
 <?php if ($admin): ?><?= content_edit_button('content-editor-faq') ?><?php endif; ?>
+<div class="faq-intro">
+<span class="step-icon"><?= storefront_icon('help') ?></span>
 <h2 id="faq-title"><?= e($content['faq_title']) ?></h2>
+<a href="#contato" class="faq-contact" data-dialog="contact-dialog" aria-haspopup="dialog">Ainda ficou com dúvidas? <?= storefront_icon('arrow') ?></a>
+</div>
 <div class="faq-list">
 <?php foreach ($faq as $item): ?>
 <details class="faq-item">
-<summary><?= e($item['question']) ?></summary>
+<summary><span><?= e($item['question']) ?></span><span class="faq-toggle" aria-hidden="true"></span></summary>
 <p><?= e($item['answer']) ?></p>
 </details>
 <?php endforeach; ?>
@@ -244,38 +322,29 @@ $meta = [
 ], $content) ?>
 <?php endif; ?>
 
-<section id="fazenda" class="section farm" aria-labelledby="farm-title">
-<?php if ($admin): ?><?= content_edit_button('content-editor-fazenda') ?><?php endif; ?>
-<h2 id="farm-title"><?= e($content['farm_title']) ?></h2>
-<div class="farm-visual">
-<?= render_picture((string) $content['farm_image'], (string) $content['farm_title'], ['sizes' => '(max-width: 900px) 90vw, 500px']) ?>
-<div class="map-wrap"><iframe title="Mapa da região de <?= e($content['map_query']) ?>" src="<?= e(content_map_embed($content['map_query'])) ?>" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe><a href="<?= e(content_map_link($content['map_query'])) ?>" target="_blank" rel="noopener noreferrer">Ver região no mapa ↗</a></div>
-</div>
-<h3><?= sanitize_html($content['delivery_heading']) ?></h3>
-<ul class="delivery-cities"><?php foreach (preg_split('/\r?\n/', $content['delivery_cities']) ?: [] as $city): ?><?php $city = trim($city); if ($city !== ''): ?><li><?= e($city) ?></li><?php endif; ?><?php endforeach; ?></ul>
-</section>
-<?php if ($admin): ?>
-<?= content_editor('content-editor-fazenda', 'Fazenda, localização e entrega', [
-    'farm_title'       => ['label' => 'Título da seção'],
-    'farm_image'       => ['label' => 'Foto da fazenda', 'type' => 'image'],
-    'map_query'        => ['label' => 'Localização no mapa', 'hint' => 'Cidade, endereço ou coordenadas usados no mapa e no link do Google Maps.'],
-    'delivery_heading' => ['label' => 'Título da região de entrega', 'hint' => 'Pode usar <br>.'],
-    'delivery_cities'  => ['label' => 'Cidades atendidas', 'type' => 'textarea', 'rows' => 6, 'hint' => 'Uma cidade por linha.'],
-], $content) ?>
-<?php endif; ?>
-</main>
-
-<footer id="contato" class="site-footer">
+<section id="contato" class="section contact-section" aria-labelledby="contact-title">
 <?php if ($admin): ?><?= content_edit_button('content-editor-contato') ?><?php endif; ?>
-<div class="footer-inner">
-<h2><?= e($content['contact_title']) ?></h2>
-<div class="contact-links">
-<a href="<?= e($content['instagram_url']) ?>" target="_blank" rel="noopener noreferrer"><span class="instagram-icon" aria-hidden="true"></span><?= e($content['instagram_user']) ?></a>
-<a href="<?= e(whatsapp_url($content['phone_url'])) ?>" target="_blank" rel="noopener noreferrer"><?= whatsapp_icon() ?><?= e($content['phone_display']) ?></a>
+<h2 id="contact-title"><?= e($content['contact_title']) ?></h2>
+<div class="contact-cards">
+<a class="contact-card contact-whatsapp" href="<?= e(whatsapp_url($content['phone_url'])) ?>" data-dialog="contact-dialog" aria-haspopup="dialog">
+<span class="contact-mark"><?= whatsapp_icon() ?></span>
+<span><strong>WhatsApp</strong><span><?= e($content['phone_display']) ?></span><small>Pedidos e dúvidas sobre entregas</small></span>
+<?= storefront_icon('arrow') ?>
+</a>
+<a class="contact-card contact-instagram" href="<?= e($content['instagram_url']) ?>" target="_blank" rel="noopener noreferrer">
+<span class="contact-mark"><span class="instagram-icon" aria-hidden="true"></span></span>
+<span><strong>Instagram</strong><span><?= e($content['instagram_user']) ?></span><small>Novidades e bastidores da fazenda</small></span>
+<?= storefront_icon('arrow') ?>
+</a>
 </div>
-<p class="footer-legal">© <?= date('Y') ?> <?= e($content['brand_name']) ?> · Feito com carinho na fazenda.</p>
-</div>
-</footer>
+</section>
+<dialog class="store-dialog contact-dialog" id="contact-dialog" aria-labelledby="contact-dialog-title">
+<form method="dialog"><button type="submit" class="dialog-close" aria-label="Fechar">×</button></form>
+<span class="contact-mark"><?= whatsapp_icon() ?></span>
+<h3 id="contact-dialog-title">Converse com a Tia Iná</h3>
+<p>Fale com a gente para tirar dúvidas, encomendar produtos ou combinar a entrega.</p>
+<a class="button yellow" href="<?= e(whatsapp_url($content['phone_url'])) ?>" target="_blank" rel="noopener noreferrer" data-close-dialog><?= whatsapp_icon('whatsapp-icon is-small') ?>Abrir WhatsApp</a>
+</dialog>
 <?php if ($admin): ?>
 <?= content_editor('content-editor-contato', 'Contatos', [
     'contact_title'  => ['label' => 'Título da seção'],
@@ -285,9 +354,14 @@ $meta = [
     'phone_url'      => ['label' => 'WhatsApp (link, ex.: https://wa.me/5519989873151)'],
 ], $content) ?>
 <?php endif; ?>
+</main>
+
+<footer class="site-footer compact-footer">
+<div class="footer-inner"><p class="footer-legal">© <?= date('Y') ?> <?= e($content['brand_name']) ?> · Feito com carinho na fazenda.</p></div>
+</footer>
 
 <div class="cart-overlay" id="cart-overlay" hidden></div>
-<aside class="cart-drawer" id="cart-drawer" aria-labelledby="cart-title" aria-hidden="true">
+<aside class="cart-drawer" id="cart-drawer" aria-labelledby="cart-title" aria-hidden="true" inert>
 <header class="cart-head">
 <h2 id="cart-title">Seu carrinho</h2>
 <button class="cart-close" type="button" id="cart-close" aria-label="Fechar carrinho">×</button>
@@ -299,7 +373,7 @@ $meta = [
 <p class="cart-note">Frete e forma de pagamento combinados no WhatsApp.</p>
 </footer>
 </aside>
-<button class="cart-fab" type="button" id="cart-fab" aria-label="Abrir carrinho"><span class="cart-icon" aria-hidden="true"></span><span class="cart-count" id="cart-count-fab" hidden>0</span></button>
+<a class="whatsapp-fab" href="<?= e(whatsapp_url($content['phone_url'])) ?>" data-dialog="contact-dialog" aria-haspopup="dialog" aria-label="Conversar pelo WhatsApp" title="Conversar pelo WhatsApp"><?= whatsapp_icon() ?></a>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 </body>
 </html>

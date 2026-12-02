@@ -20,6 +20,23 @@ document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape') closeMenu();
 });
 
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+document.addEventListener('click', (event) => {
+  const trigger = event.target.closest('[data-dialog]');
+  if (trigger) {
+    const dialog = document.getElementById(trigger.dataset.dialog);
+    if (typeof dialog?.showModal !== 'function' || dialog.open) return;
+    event.preventDefault();
+    trigger.closest('dialog')?.close();
+    dialog.showModal();
+    return;
+  }
+
+  const closeLink = event.target.closest('[data-close-dialog]');
+  closeLink?.closest('dialog')?.close();
+});
+
 /* ---------- Destaque do item atual no menu (somente na home) ---------- */
 const navLinks = [...document.querySelectorAll('#navigation a')].filter((link) => link.hash && document.querySelector(link.hash));
 if (navLinks.length && document.body.dataset.page === 'home') {
@@ -68,7 +85,11 @@ if (filterChips.length && productCards.length) {
       const matchesCategory = activeCategory === 'todos' || category === activeCategory;
       const matchesQuery = query === '' || haystack.includes(query);
       const show = matchesCategory && matchesQuery;
+      const entering = show && card.hidden;
       card.hidden = !show;
+      if (entering && !reduceMotion.matches) {
+        card.animate([{ opacity: .4, translate: '0 8px' }, { opacity: 1, translate: '0 0' }], 200);
+      }
       if (show) visible += 1;
     });
     if (emptyFilter) emptyFilter.hidden = visible > 0;

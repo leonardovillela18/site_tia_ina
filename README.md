@@ -16,6 +16,16 @@ Site mobile-first com catálogo de produtos, carrinho, checkout via WhatsApp e p
 
 ## Executar localmente
 
+No Windows, se o PHP portátil estiver em `data/php-windows/`, execute na raiz do projeto:
+
+```powershell
+$env:BASE_URL = 'http://127.0.0.1:8888'
+$env:DB_PATH = Join-Path $PWD 'data/local.sqlite'
+.\data\php-windows\php.exe -n -d extension_dir=data/php-windows/ext -d extension=pdo_sqlite -d extension=mbstring -d extension=gd -S 127.0.0.1:8888
+```
+
+Acesse `http://127.0.0.1:8888/`. Para encerrar um servidor iniciado nesse terminal, pressione `Ctrl+C`.
+
 Com PHP 8.1+ (extensões `pdo_sqlite`, `mbstring`, `gd` com WebP):
 
 ```sh

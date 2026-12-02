@@ -14,7 +14,39 @@
   const closeButton = document.getElementById('cart-close');
   const counters = [document.getElementById('cart-count'), document.getElementById('cart-count-fab')].filter(Boolean);
   const toastBox = document.getElementById('toast');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   let toastTimer = null;
+
+  const animateAddition = (button) => {
+    const target = openButtons[0];
+    const source = button.closest('.product-card, .product-detail')?.querySelector('img');
+    if (!target || !source || !source.complete || !source.naturalWidth || reduceMotion.matches) return;
+
+    const imageRect = source.getBoundingClientRect();
+    const buttonRect = button.getBoundingClientRect();
+    const origin = imageRect.bottom > 0 && imageRect.top < window.innerHeight ? imageRect : buttonRect;
+    const cartRect = target.getBoundingClientRect();
+    const image = document.createElement('img');
+    image.src = source.currentSrc || source.src;
+    image.alt = '';
+    image.className = 'cart-flight';
+    image.style.left = `${origin.left + origin.width / 2 - 32}px`;
+    image.style.top = `${Math.min(window.innerHeight - 32, Math.max(32, origin.top + origin.height / 2)) - 32}px`;
+    document.body.append(image);
+
+    const start = image.getBoundingClientRect();
+    const x = cartRect.left + cartRect.width / 2 - start.left - 32;
+    const y = cartRect.top + cartRect.height / 2 - start.top - 32;
+    const flight = image.animate([
+      { transform: 'scale(1)', opacity: 1 },
+      { transform: `translate(${x * .55}px, ${y * .55 - 40}px) scale(.75)`, opacity: 1, offset: .6 },
+      { transform: `translate(${x}px, ${y}px) scale(.18)`, opacity: 0 },
+    ], { duration: 530, easing: 'ease-in-out' });
+    flight.finished.then(() => {
+      image.remove();
+      target.animate([{ scale: '1' }, { scale: '1.2' }, { scale: '1' }], 240);
+    }, () => image.remove());
+  };
 
   const read = () => {
     try {
@@ -46,6 +78,8 @@
   const setDrawer = (open) => {
     if (!drawer || !overlay) return;
     drawer.classList.toggle('is-open', open);
+    if (!open && drawer.contains(document.activeElement)) openButtons[0]?.focus();
+    drawer.inert = !open;
     drawer.setAttribute('aria-hidden', open ? 'false' : 'true');
     overlay.hidden = !open;
     document.body.classList.toggle('cart-open', open);
@@ -101,7 +135,8 @@
     remove.dataset.action = 'remove';
     remove.className = 'cart-remove';
     remove.setAttribute('aria-label', 'Remover ' + item.name + ' do carrinho');
-    remove.textContent = 'Remover';
+    remove.title = 'Remover do carrinho';
+    remove.innerHTML = '<svg class="storefront-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16m-14 0 1 14h10l1-14M9 7V4h6v3m-5 4v6m4-6v6"/></svg>';
     controls.append(minus, amount, plus, remove);
 
     row.append(link, info, controls);
@@ -154,6 +189,7 @@
       const qtyInput = addButton.dataset.qtySource ? document.querySelector(addButton.dataset.qtySource) : null;
       const qty = Math.max(1, Number(qtyInput?.value || 1));
       addItem(addButton.dataset, qty);
+      animateAddition(addButton);
       return;
     }
 
@@ -181,6 +217,15 @@
         item.qty = 0;
       }
       save(items.filter((entry) => entry.qty > 0));
+      const updatedRow = itemsBox.querySelector(`.cart-row[data-id="${id}"]`);
+      const nextControl = updatedRow?.querySelector(`[data-action="${actionButton.dataset.action}"]`)
+        || itemsBox.querySelector('[data-action="remove"]') || closeButton;
+      nextControl?.focus({ preventScroll: true });
+      if (!reduceMotion.matches) {
+        (updatedRow?.querySelector('.cart-row-price') || totalBox)?.animate([
+          { scale: '1.12', color: '#547041' }, { scale: '1', color: 'inherit' },
+        ], 220);
+      }
     }
   });
 
